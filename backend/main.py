@@ -39,7 +39,7 @@ def health_check():
 @app.post("/analyze", tags=["Analysis"])
 async def analyze_resume(
     resume: UploadFile = File(...),
-    job_description: str = Form(...),
+    job_description: str = Form(""),
     job_title: str = Form(""),
     db: Session = Depends(get_db),
 ):
@@ -58,8 +58,8 @@ async def analyze_resume(
             detail=f"Unsupported file type '.{ext}'. Please upload PDF, DOCX, or TXT.",
         )
 
-    if not job_description.strip():
-        raise HTTPException(status_code=400, detail="Job description cannot be empty.")
+    if not job_description.strip() and not job_title.strip():
+        raise HTTPException(status_code=400, detail="Please provide a target role or job description.")
 
     # Read uploaded file
     resume_bytes = await resume.read()

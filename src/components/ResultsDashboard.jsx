@@ -56,14 +56,17 @@ function getPlatformMeta(platform) {
 }
 
 // ── Animated Score Ring ───────────────────────────────────────────────────────
-function ScoreRing({ score }) {
+function ScoreRing({ score, matchedCount = 0, jdCount = 0 }) {
   const radius = 72
   const stroke = 10
   const normalizedRadius = radius - stroke / 2
   const circumference = normalizedRadius * 2 * Math.PI
   const strokeDashoffset = circumference - (Math.min(score, 100) / 100) * circumference
-  const color = score >= 70 ? '#00b894' : score >= 40 ? '#fdcb6e' : '#e17055'
-  const verdict = score >= 70 ? { label: 'Strong Match 🎯', tip: "You're well qualified!" }
+  const noJdSkills = jdCount === 0
+  const color = noJdSkills ? '#fdcb6e' : score >= 70 ? '#00b894' : score >= 40 ? '#fdcb6e' : '#e17055'
+  const verdict = noJdSkills
+    ? { label: 'No JD Skills Detected 📋', tip: 'Paste a detailed job description listing required tech skills.' }
+    : score >= 70 ? { label: 'Strong Match 🎯', tip: "You're well qualified!" }
     : score >= 40 ? { label: 'Moderate Match 🔶', tip: 'A few key skills will boost your profile.' }
     : { label: 'Weak Match ⚠️', tip: 'Focus on the missing skills below to get interview-ready.' }
 
@@ -88,8 +91,14 @@ function ScoreRing({ score }) {
         <h3 style={{ color }}>{verdict.label}</h3>
         <p>{verdict.tip}</p>
         <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '6px' }}>
-          Your resume signals <strong style={{ color: 'var(--text-primary)' }}>{score}%</strong> alignment
-          with this role's requirements.
+          {noJdSkills ? (
+            <>Could not extract recognizable skills from the job description.</>
+          ) : (
+            <>
+              <strong style={{ color: 'var(--text-primary)' }}>{matchedCount}</strong> of{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>{jdCount}</strong> JD skills matched ({score}%).
+            </>
+          )}
         </p>
       </div>
     </div>
@@ -122,7 +131,7 @@ function SkillBars({ skills, color }) {
             <div className={`chart-bar-fill ${color === 'red' ? 'red' : ''}`}
               style={{ width: `${Math.max(25, 100 - i * 6)}%` }} />
           </div>
-          <div className="chart-bar-value">✓</div>
+          <div className="chart-bar-value">{color === 'red' ? '!' : '✓'}</div>
         </div>
       ))}
       {skills.length > 12 && (
@@ -145,7 +154,7 @@ function DonutChart({ matched, missing, resumeOnly }) {
   if (data.length === 0) return <p className="no-skills">No data to chart.</p>
 
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={220} minWidth={0}>
       <PieChart>
         <Pie data={data} cx="50%" cy="50%" innerRadius={55} outerRadius={85}
           paddingAngle={3} dataKey="value">
@@ -267,7 +276,8 @@ export default function ResultsDashboard({ result }) {
     job_title,
   } = result
 
-  const resumeOnly = Math.max(0, resume_skills.length - matched_skills.length)
+  const bonusSkills = resume_skills.filter(s => !matched_skills.includes(s))
+  const resumeOnly = bonusSkills.length
 
   return (
     <div className="fade-up">
@@ -280,12 +290,12 @@ export default function ResultsDashboard({ result }) {
             Match Score
             {job_title && <span className="badge badge-blue" style={{ marginLeft: 'auto' }}>{job_title}</span>}
           </div>
-          <ScoreRing score={match_score} />
+          <ScoreRing score={match_score} matchedCount={matched_skills.length} jdCount={jd_skills.length} />
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '16px' }}>
             <span className="badge badge-green">✅ {matched_skills.length} Matched</span>
             <span className="badge badge-red">❌ {missing_skills.length} Missing</span>
             <span className="badge badge-blue">📄 {resume_skills.length} In Resume</span>
-            <span className="badge badge-blue">📋 {jd_skills.length} In JD</span>
+            <span className="badge badge-blue">📋 {jd_skills.length} Required</span>
           </div>
         </div>
 
@@ -306,7 +316,13 @@ export default function ResultsDashboard({ result }) {
         </div>
         <div className="card">
           <div className="card-title"><div className="icon">❌</div>Missing Skills ({missing_skills.length})</div>
-          <SkillChips skills={missing_skills} chipClass="skill-chip-red" emptyMsg="🎉 Your resume covers everything in this job description!" />
+          <SkillChips
+            skills={missing_skills}
+            chipClass="skill-chip-red"
+            emptyMsg={jd_skills.length === 0
+              ? 'No skills detected in the job description.'
+              : '🎉 Your resume covers everything in this job description!'}
+          />
         </div>
       </div>
 
@@ -322,24 +338,31 @@ export default function ResultsDashboard({ result }) {
         </div>
       </div>
 
-      {/* ── Full Resume Skills ─────────────────────────────────────────────── */}
-      <div className="card" style={{ marginBottom: '24px' }}>
-        <div className="card-title"><div className="icon">📄</div>All Skills Detected in Your Resume ({resume_skills.length})</div>
-        <SkillChips skills={resume_skills} chipClass="skill-chip-purple" emptyMsg="No recognisable tech skills found. Try uploading a more detailed resume." />
+      {/* ── Full Resume Skills & Bonus Skills ────────────────────────────── */}
+      <div className="results-grid" style={{ marginBottom: '24px' }}>
+        <div className="card">
+          <div className="card-title"><div className="icon">📄</div>All Skills Detected in Your Resume ({resume_skills.length})</div>
+          <SkillChips skills={resume_skills} chipClass="skill-chip-purple" emptyMsg="No recognisable tech skills found. Try uploading a more detailed resume." />
+        </div>
+        <div className="card">
+          <div className="card-title"><div className="icon">✨</div>Bonus Skills in Resume ({bonusSkills.length})</div>
+          <SkillChips skills={bonusSkills} chipClass="skill-chip-purple" emptyMsg="All detected resume skills directly matched this role." />
+        </div>
       </div>
 
       {/* ── Gap Recommendations ─────────────────────────────────────────────── */}
       {missing_skills.length > 0 && (
         <div className="card" style={{ marginBottom: '24px' }}>
           <div className="card-title"><div className="icon">🎓</div>
-            Learning Roadmap — Bridge Your Skill Gaps
+            Learn These Skills &amp; Add to Your Resume
             <span className="badge badge-red" style={{ marginLeft: 'auto' }}>
               {missing_skills.length} Skills to Learn
             </span>
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '20px', lineHeight: 1.6 }}>
-            Each skill below includes multiple learning options — free courses, paid certifications, and official documentation.
-            Click any row to open the resource. 🏅 means a shareable certificate is available.
+            {match_score === 0
+              ? 'Your resume currently matched 0% of the required skills for this role. Start by learning these required skills and adding them to your resume:'
+              : `You already cover ${match_score}% of the role requirements. Learn these remaining skills and add them to your resume to reach 100%:`}
           </p>
           {recommendations.map((rec, i) => (
             <RecommendationCard key={rec.skill || i} rec={rec} />
@@ -347,7 +370,17 @@ export default function ResultsDashboard({ result }) {
         </div>
       )}
 
-      {missing_skills.length === 0 && (
+      {jd_skills.length === 0 && (
+        <div className="card" style={{ marginBottom: '24px', textAlign: 'center', padding: '40px 24px' }}>
+          <div style={{ fontSize: '48px', marginBottom: '12px' }}>📋</div>
+          <h3 style={{ color: 'var(--accent-yellow, #fdcb6e)', marginBottom: '8px' }}>No Skills Detected in Job Description</h3>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Paste a full job description listing specific skills (e.g. Python, React, SQL, Docker, Machine Learning) so the analyzer can compute an accurate match score.
+          </p>
+        </div>
+      )}
+
+      {jd_skills.length > 0 && missing_skills.length === 0 && (
         <div className="card" style={{ marginBottom: '24px', textAlign: 'center', padding: '48px 24px' }}>
           <div style={{ fontSize: '56px', marginBottom: '16px' }}>🎉</div>
           <h3 style={{ color: 'var(--accent-green)', marginBottom: '8px' }}>Perfect Match!</h3>

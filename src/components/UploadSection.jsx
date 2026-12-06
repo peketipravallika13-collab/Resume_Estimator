@@ -35,7 +35,10 @@ export default function UploadSection({ onAnalyze, loading }) {
   const handleSubmit = () => {
     setError('')
     if (!file) { setError('Please upload your resume first.'); return }
-    if (!jdText.trim()) { setError('Please paste the job description.'); return }
+    if (!jobTitle.trim() && !jdText.trim()) {
+      setError('Please enter a target role or paste the job description.')
+      return
+    }
     onAnalyze({ file, jdText, jobTitle })
   }
 
@@ -90,23 +93,23 @@ export default function UploadSection({ onAnalyze, loading }) {
         {/* ── JD Input ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
-            <label className="input-label" htmlFor="job-title">💼 Job Title (Optional)</label>
+            <label className="input-label" htmlFor="job-title">💼 Target Role / Job Title *</label>
             <input
               id="job-title"
               className="styled-input"
               type="text"
-              placeholder="e.g., Data Scientist, ML Engineer"
+              placeholder="e.g., Web Development, ML Engineer, Data Scientist"
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
             />
           </div>
           <div style={{ flex: 1 }}>
-            <label className="input-label" htmlFor="jd-text">📋 Job Description *</label>
+            <label className="input-label" htmlFor="jd-text">📋 Job Description (Optional if Role entered)</label>
             <textarea
               id="jd-text"
               className="styled-textarea"
               style={{ height: '175px' }}
-              placeholder="Paste the full job description here — responsibilities, requirements, qualifications..."
+              placeholder="Paste the full job description here (or leave brief if comparing against the Target Role above)..."
               value={jdText}
               onChange={(e) => setJdText(e.target.value)}
             />

@@ -122,6 +122,8 @@ SKILLS_DB: Dict[str, List[str]] = {
     "Serverless":      ["serverless", "faas", "aws lambda", "cloud functions"],
 
     # ── Frontend Tools ─────────────────────────────────────────────────────
+    "HTML":            ["html", "html5"],
+    "CSS":             ["css", "css3", "scss", "sass"],
     "Tailwind CSS":    ["tailwind", "tailwindcss", "tailwind css"],
     "Bootstrap":       ["bootstrap"],
     "Redux":           ["redux", "redux toolkit", "zustand", "state management"],
@@ -162,9 +164,86 @@ SKILLS_DB: Dict[str, List[str]] = {
     "Android":         ["android", "android development", "android studio"],
     "iOS":             ["ios", "xcode", "swiftui", "objective-c"],
 
+    # ── Web Architecture Categories ────────────────────────────────────────
+    "Frontend":        ["frontend", "front-end", "front end", "client-side", "ui development"],
+    "Backend":         ["backend", "back-end", "back end", "server-side"],
+    "Database":        ["database", "databases", "rdbms", "dbms", "nosql"],
+
     # ── Blockchain ────────────────────────────────────────────────────────
     "Blockchain":      ["blockchain", "smart contract", "solidity", "web3", "ethereum", "defi"],
 }
+
+# Category equivalents: if JD asks for a broad category ("Frontend", "Backend", "Database"),
+# having concrete technologies in that category satisfies the requirement.
+CATEGORY_EQUIVALENTS: Dict[str, Set[str]] = {
+    "Frontend": {
+        "HTML", "CSS", "JavaScript", "TypeScript", "React", "Angular",
+        "Vue.js", "Next.js", "Svelte", "Tailwind CSS", "Bootstrap", "Redux", "Webpack",
+    },
+    "Backend": {
+        "Node.js", "Express.js", "Django", "FastAPI", "Flask", "Spring Boot",
+        "ASP.NET", "Laravel", "NestJS", "REST API", "GraphQL", "gRPC",
+        "Python", "Java", "Go", "PHP", "Ruby",
+    },
+    "Database": {
+        "SQL", "MySQL", "PostgreSQL", "SQLite", "Oracle DB",
+        "Microsoft SQL Server", "MongoDB", "Redis", "Cassandra",
+        "Elasticsearch", "Firebase", "DynamoDB", "Neo4j", "InfluxDB",
+    },
+}
+
+# Role-to-required-skills mapping when a user enters a target role (or short JD)
+ROLE_SKILLS_MAP: List[Tuple[str, List[str]]] = [
+    (r"\b(full\s*-?\s*stack)\b", [
+        "HTML", "CSS", "JavaScript", "TypeScript", "Frontend", "Backend", "Database",
+        "React", "Node.js", "Express.js", "SQL", "MongoDB", "REST API", "Git", "Docker",
+    ]),
+    (r"\b(web\s*dev(elopment|eloper)?|web\s*engineer)\b", [
+        "HTML", "CSS", "JavaScript", "Frontend", "Backend", "Database",
+        "React", "Node.js", "REST API", "SQL", "Git",
+    ]),
+    (r"\b(front\s*-?\s*end)\b", [
+        "HTML", "CSS", "JavaScript", "TypeScript", "Frontend",
+        "React", "Tailwind CSS", "Redux", "REST API", "Git",
+    ]),
+    (r"\b(back\s*-?\s*end)\b", [
+        "Python", "Node.js", "Backend", "Database", "SQL",
+        "PostgreSQL", "MongoDB", "REST API", "Docker", "Git", "CI/CD",
+    ]),
+    (r"\b(ml\s*engineer|machine\s*learning)\b", [
+        "Python", "Machine Learning", "Deep Learning", "Scikit-learn",
+        "TensorFlow", "PyTorch", "Pandas", "NumPy", "NLP", "MLOps", "SQL", "Docker", "Git",
+    ]),
+    (r"\b(gen(erative)?\s*ai|llm\s*engineer|ai\s*engineer)\b", [
+        "Python", "Generative AI", "Machine Learning", "Deep Learning",
+        "NLP", "LangChain", "RAG", "Prompt Engineering", "Hugging Face", "FastAPI", "Docker",
+    ]),
+    (r"\b(data\s*scien(ce|tist))\b", [
+        "Python", "SQL", "Machine Learning", "Data Science", "Data Analysis",
+        "Pandas", "NumPy", "Scikit-learn", "Matplotlib", "Seaborn", "Feature Engineering",
+    ]),
+    (r"\b(data\s*analy(st|tics)|business\s*analy(st|tics))\b", [
+        "SQL", "Excel", "Python", "Data Analysis", "Power BI", "Tableau", "Pandas", "Matplotlib",
+    ]),
+    (r"\b(data\s*engineer)\b", [
+        "Python", "SQL", "Data Engineering", "Spark", "Airflow", "Kafka", "dbt", "AWS", "Docker", "PostgreSQL",
+    ]),
+    (r"\b(devops|sre|site\s*reliability|cloud\s*engineer)\b", [
+        "Linux", "Docker", "Kubernetes", "AWS", "Terraform", "CI/CD", "Git", "Python", "Ansible",
+    ]),
+    (r"\b(mobile\s*dev(elopment|eloper)?|android\s*dev|ios\s*dev|flutter\s*dev)\b", [
+        "React Native", "Flutter", "Android", "iOS", "JavaScript", "Kotlin", "Swift", "REST API", "Git",
+    ]),
+    (r"\b(cyber\s*security|security\s*engineer|security\s*analyst)\b", [
+        "Cybersecurity", "Network Security", "Cryptography", "Linux", "Python", "AWS",
+    ]),
+    (r"\b(python\s*dev(eloper)?)\b", [
+        "Python", "Django", "FastAPI", "Flask", "SQL", "PostgreSQL", "REST API", "Docker", "Git",
+    ]),
+    (r"\b(java\s*dev(eloper)?)\b", [
+        "Java", "Spring Boot", "SQL", "MySQL", "REST API", "Microservices", "Docker", "Git",
+    ]),
+]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -325,6 +404,26 @@ RICH_COURSE_MAP: Dict[str, List[Dict]] = {
         {"platform": "PMI", "title": "PMP Certification", "url": "https://www.pmi.org/certifications/project-management-pmp", "free": False, "duration": "35 hrs + exam", "level": "Advanced", "has_cert": True, "cert_url": "https://www.pmi.org/certifications/project-management-pmp"},
         {"platform": "Coursera", "title": "Google Project Management Certificate", "url": "https://www.coursera.org/professional-certificates/google-project-management", "free": False, "duration": "6 months", "level": "Beginner", "has_cert": True, "cert_url": "https://www.coursera.org/professional-certificates/google-project-management"},
     ],
+    "HTML": [
+        {"platform": "MDN Web Docs", "title": "HTML: HyperText Markup Language", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML", "free": True, "duration": "Self-paced", "level": "Beginner", "has_cert": False},
+        {"platform": "freeCodeCamp", "title": "Responsive Web Design Certification", "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/", "free": True, "duration": "300 hrs", "level": "Beginner", "has_cert": True, "cert_url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/"},
+    ],
+    "CSS": [
+        {"platform": "MDN Web Docs", "title": "CSS: Cascading Style Sheets", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS", "free": True, "duration": "Self-paced", "level": "Beginner", "has_cert": False},
+        {"platform": "web.dev", "title": "Learn CSS (Google)", "url": "https://web.dev/learn/css", "free": True, "duration": "Self-paced", "level": "Beginner", "has_cert": False},
+    ],
+    "Frontend": [
+        {"platform": "roadmap.sh", "title": "Frontend Developer Roadmap", "url": "https://roadmap.sh/frontend", "free": True, "duration": "Self-paced", "level": "All levels", "has_cert": False},
+        {"platform": "Meta / Coursera", "title": "Meta Front-End Developer Certificate", "url": "https://www.coursera.org/professional-certificates/meta-front-end-developer", "free": False, "duration": "7 months", "level": "Beginner", "has_cert": True, "cert_url": "https://www.coursera.org/professional-certificates/meta-front-end-developer"},
+    ],
+    "Backend": [
+        {"platform": "roadmap.sh", "title": "Backend Developer Roadmap", "url": "https://roadmap.sh/backend", "free": True, "duration": "Self-paced", "level": "All levels", "has_cert": False},
+        {"platform": "Meta / Coursera", "title": "Meta Back-End Developer Certificate", "url": "https://www.coursera.org/professional-certificates/meta-back-end-developer", "free": False, "duration": "8 months", "level": "Beginner", "has_cert": True, "cert_url": "https://www.coursera.org/professional-certificates/meta-back-end-developer"},
+    ],
+    "Database": [
+        {"platform": "freeCodeCamp", "title": "Relational Database Certification", "url": "https://www.freecodecamp.org/learn/relational-database/", "free": True, "duration": "300 hrs", "level": "Intermediate", "has_cert": True, "cert_url": "https://www.freecodecamp.org/learn/relational-database/"},
+        {"platform": "Mode Analytics", "title": "SQL & Database Tutorial", "url": "https://mode.com/sql-tutorial/", "free": True, "duration": "5 hrs", "level": "Beginner", "has_cert": False},
+    ],
 }
 
 # Default fallback for skills not in the map
@@ -382,14 +481,29 @@ def extract_skills(text: str) -> Set[str]:
     return found
 
 
+def extract_role_skills(job_title: str, jd_text: str) -> Set[str]:
+    """Infer standard required skills when a known role is specified in job_title or short jd_text."""
+    combined_lower = f"{job_title} {jd_text}".lower()
+    inferred: Set[str] = set()
+    for pattern, skills in ROLE_SKILLS_MAP:
+        if re.search(pattern, combined_lower):
+            inferred.update(skills)
+    return inferred
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 5. SCORING
 # ─────────────────────────────────────────────────────────────────────────────
 def calculate_match(resume_skills: set[str], jd_skills: set[str]):
     if not jd_skills:
         return 0.0, set(), set()
-    matched = resume_skills & jd_skills
-    missing = jd_skills - resume_skills
+    matched = set()
+    for req in jd_skills:
+        if req in resume_skills:
+            matched.add(req)
+        elif req in CATEGORY_EQUIVALENTS and (resume_skills & CATEGORY_EQUIVALENTS[req]):
+            matched.add(req)
+    missing = jd_skills - matched
     score = round(float(len(matched)) / len(jd_skills) * 100.0, 1)
     return score, matched, missing
 
@@ -397,6 +511,12 @@ def calculate_match(resume_skills: set[str], jd_skills: set[str]):
 # ─────────────────────────────────────────────────────────────────────────────
 # 6. RICH RECOMMENDATIONS
 # ─────────────────────────────────────────────────────────────────────────────
+HIGH_PRIORITY_SKILLS = {
+    "Python", "Machine Learning", "SQL", "Data Science", "Deep Learning",
+    "HTML", "CSS", "JavaScript", "Frontend", "Backend", "Database", "React", "Node.js",
+}
+
+
 def get_recommendations(missing_skills: Set[str]) -> List[Dict]:
     recs = []
     for skill in sorted(missing_skills):
@@ -404,7 +524,7 @@ def get_recommendations(missing_skills: Set[str]) -> List[Dict]:
         recs.append({
             "skill": skill,
             "resources": resources,
-            "priority": "high" if skill in {"Python", "Machine Learning", "SQL", "Data Science", "Deep Learning"} else "medium",
+            "priority": "high" if skill in HIGH_PRIORITY_SKILLS else "medium",
         })
     return recs
 
@@ -465,7 +585,14 @@ def analyze(resume_bytes: bytes, filename: str, jd_text: str, job_title: str = "
         resume_text = resume_bytes.decode("utf-8", errors="ignore")
 
     resume_skills = extract_skills(resume_text)
-    jd_skills = extract_skills(jd_text)
+    jd_input = f"{job_title}\n{jd_text}" if job_title and job_title.strip() else jd_text
+    jd_skills = extract_skills(jd_input)
+
+    # If the user entered a role (or a brief JD with few explicit tech keywords),
+    # enrich jd_skills with standard required skills for that role.
+    if len(jd_skills) < 4 or len(jd_text.split()) < 25:
+        jd_skills |= extract_role_skills(job_title, jd_text)
+
     score, matched, missing = calculate_match(resume_skills, jd_skills)
     recommendations = get_recommendations(missing)
     additional_suggestions = get_additional_suggestions(resume_skills, missing)
